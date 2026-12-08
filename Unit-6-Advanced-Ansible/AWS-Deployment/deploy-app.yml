@@ -1,0 +1,37 @@
+- name: Deploy sample web application on AWS EC2
+  hosts: ec2_web
+  become: true
+
+  tasks:
+    - name: Install Nginx on EC2
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Deploy application landing page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        mode: '0644'
+        content: |
+          <!doctype html>
+          <html>
+          <head><title>INT333 AWS Deployment</title></head>
+          <body>
+            <h1>Deployed with Ansible on AWS EC2</h1>
+            <p>INT333 Practical 13 Verification Page</p>
+          </body>
+          </html>
+      notify: Reload nginx
+
+    - name: Ensure Nginx is started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

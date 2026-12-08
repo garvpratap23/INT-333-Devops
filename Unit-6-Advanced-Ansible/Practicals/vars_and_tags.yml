@@ -1,0 +1,35 @@
+- name: Demonstrate variables, facts, tags, and blocks
+  hosts: local
+  gather_facts: true
+
+  vars:
+    course_code: INT333
+
+  environment:
+    DEMO_ENV: practice
+
+  tasks:
+    - name: Display gathered OS facts
+      ansible.builtin.debug:
+        msg: "Course {{ course_code }} running on {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+      tags: info
+
+    - name: Safe file check using block and rescue
+      block:
+        - name: Check test manifest file
+          ansible.builtin.stat:
+            path: /tmp/int333-first-manifest.txt
+          register: manifest_stat
+
+        - name: Print file status
+          ansible.builtin.debug:
+            msg: "File exists: {{ manifest_stat.stat.exists }}"
+      rescue:
+        - name: Fallback message
+          ansible.builtin.debug:
+            msg: "Check failed during task execution"
+      always:
+        - name: End of block check
+          ansible.builtin.debug:
+            msg: "Completed practical verification block"
+      tags: block_test
